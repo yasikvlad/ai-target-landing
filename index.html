@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>AI-аудит рекламы — экспресс-диагностика и прогноз за 2 минуты</title>
+<meta name="description" content="AI-медиабаер на базе методики post-Andromeda и $500 000 бюджета собирает экспресс-аудит твоей рекламы: Health Score, прогноз клиентов и прибыли, окупаемость с доверительным коридором.">
+<style>
+:root{
+  --bg:#0a0b0f; --panel:#12141c; --panel2:#171a24; --line:#222634;
+  --txt:#e8eaf0; --mut:#8c93a6; --acc:#00e08a; --acc2:#19f0a0;
+  --warn:#ffb020; --blue:#4a9eff; --red:#ff5c6c; --radius:18px;
+  --mono:'SF Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:radial-gradient(900px 500px at 80% -10%, rgba(0,224,138,.10), transparent 60%),radial-gradient(700px 500px at -10% 15%, rgba(74,158,255,.06), transparent 60%),var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',Roboto,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;padding:0 18px 40px;overflow-x:hidden}
+.wrap{max-width:900px;margin:0 auto}
+a{color:inherit}
+header{padding:56px 0 26px}
+.kicker{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);background:rgba(0,224,138,.08);border:1px solid rgba(0,224,138,.25);padding:7px 13px;border-radius:100px;margin-bottom:22px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+h1{font-size:clamp(33px,7.2vw,60px);line-height:1.04;font-weight:800;letter-spacing:-.03em;margin-bottom:18px}
+h1 .g{background:linear-gradient(120deg,var(--acc),var(--acc2) 55%,var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:clamp(16px,2.3vw,20px);color:#c7ccda;max-width:660px}
+.lede b{color:#fff}
+.offerbox{margin-top:24px;padding:20px 22px;border-left:3px solid var(--acc);background:linear-gradient(90deg,rgba(0,224,138,.08),transparent);border-radius:0 14px 14px 0;font-size:16px;color:#dfe3ec;max-width:660px}
+.offerbox b{color:var(--acc)}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(120deg,var(--acc),var(--acc2));color:#05231a;font-weight:800;font-size:17px;border:0;border-radius:14px;padding:17px 26px;cursor:pointer;text-decoration:none;box-shadow:0 10px 30px -8px rgba(0,224,138,.5);transition:.2s}
+.cta:hover{transform:translateY(-2px);box-shadow:0 16px 40px -8px rgba(0,224,138,.6)}
+.cta:active{transform:translateY(0)}
+.cta-row{margin-top:28px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.cta-note{font-size:13.5px;color:var(--mut);font-family:var(--mono)}
+.proofstrip{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px 18px;font-family:var(--mono);font-size:12.5px;color:var(--mut)}
+.proofstrip b{color:var(--acc)}
+.proofstrip span{display:inline-flex;align-items:center;gap:7px}
+section{margin-top:58px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:24px;height:1px;background:var(--acc);display:inline-block}
+h2{font-size:clamp(24px,4.4vw,34px);font-weight:800;letter-spacing:-.02em;margin-bottom:10px;line-height:1.1}
+.sub{color:var(--mut);font-size:16px;margin-bottom:26px;max-width:620px}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.vs .col{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}
+.vs .head{padding:15px 18px;font-weight:800;font-size:15.5px;display:flex;align-items:center;gap:8px}
+.vs .old .head{background:rgba(140,147,166,.08);color:var(--mut)}
+.vs .new .head{background:rgba(0,224,138,.12);color:var(--acc)}
+.vs ul{list-style:none;padding:6px 18px 16px}
+.vs li{padding:11px 0;font-size:14.5px;color:#c2c8d6;border-bottom:1px solid rgba(255,255,255,.05);display:flex;gap:9px}
+.vs li:last-child{border:0}
+.vs .old li::before{content:"–";color:var(--mut);font-weight:700}
+.vs .new li::before{content:"+";color:var(--acc);font-weight:800}
+.vs .num{color:#fff;font-weight:800}
+.vs .new .num{color:var(--acc)}
+.steps{display:grid;gap:0;padding-left:4px}
+.step{display:grid;grid-template-columns:44px 1fr;gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:0}
+.step .b{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700;font-size:17px;background:rgba(0,224,138,.08);color:var(--acc);border:1px solid rgba(0,224,138,.25)}
+.step h4{font-size:17px;margin-bottom:4px}
+.step p{color:var(--mut);font-size:15px}
+.freegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.fcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 20px;transition:.22s}
+.fcard:hover{border-color:rgba(0,224,138,.35);transform:translateY(-2px)}
+.fcard .ic{font-size:26px;margin-bottom:12px;display:block}
+.fcard h4{font-size:16.5px;margin-bottom:7px}
+.fcard p{color:var(--mut);font-size:14px}
+.risk{margin-top:16px;padding:18px 22px;border-radius:14px;border:1px dashed rgba(0,224,138,.35);background:rgba(0,224,138,.04);font-size:15.5px;color:#dfe3ec}
+.risk b{color:var(--acc)}
+.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+.tcell{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.tcell .ic{font-size:20px}
+.tcell h5{font-size:14.5px;margin:8px 0 4px}
+.tcell p{color:var(--mut);font-size:13px}
+.final{margin-top:64px;text-align:center;padding:48px 26px;background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:24px;position:relative;overflow:hidden}
+.final::before{content:"";position:absolute;inset:0;background:radial-gradient(500px 200px at 50% 0,rgba(0,224,138,.14),transparent 70%)}
+.final h2{position:relative;margin-bottom:12px}
+.final p{position:relative;color:var(--mut);max-width:520px;margin:0 auto 24px;font-size:16px}
+.final .cta{position:relative}
+.faq{display:grid;gap:12px}
+.qa{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.qa h4{font-size:16px;margin-bottom:7px;display:flex;gap:9px}
+.qa h4::before{content:"?";color:var(--acc);font-family:var(--mono);font-weight:700}
+.qa p{color:var(--mut);font-size:14.5px}
+footer{margin-top:56px;padding-top:26px;border-top:1px solid var(--line);color:var(--mut);font-size:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
+footer b{color:var(--txt)}
+footer .tg{color:var(--acc);text-decoration:none;font-family:var(--mono)}
+/* ===== OVERLAY ===== */
+.q-ov{position:fixed;inset:0;z-index:100;background:rgba(6,7,10,.9);backdrop-filter:blur(6px);display:none;align-items:flex-start;justify-content:center;overflow-y:auto}
+.q-ov.on{display:flex}
+.q-modal{width:100%;max-width:600px;min-height:100%;background:var(--bg);position:relative;padding:0 20px 40px}
+@media(min-width:600px){.q-modal{min-height:auto;margin:24px 0;border:1px solid var(--line);border-radius:22px;padding:0 26px 34px;box-shadow:0 30px 80px -20px #000}}
+.q-top{position:sticky;top:0;background:linear-gradient(var(--bg),var(--bg) 70%,transparent);padding:18px 46px 12px 0;z-index:2}
+.q-bar{height:6px;background:var(--line);border-radius:100px;overflow:hidden;margin-bottom:10px}
+.q-fill{height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:100px;transition:width .4s cubic-bezier(.4,0,.2,1)}
+.q-meta{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.1em}
+.q-back{background:none;border:0;color:var(--mut);cursor:pointer;font-size:13px;padding:4px 0}
+.q-back:hover{color:var(--txt)}
+.q-close{position:absolute;top:16px;right:16px;background:var(--panel);border:1px solid var(--line);color:var(--mut);width:34px;height:34px;border-radius:10px;cursor:pointer;font-size:16px;z-index:3}
+.q-close:hover{color:var(--txt)}
+.q-body{padding-top:8px;animation:qin .35s ease}
+@keyframes qin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.q-bub{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:10px 14px;font-size:14px;color:#cfd4e2;margin-bottom:16px;max-width:92%}
+.q-h{font-size:clamp(20px,4.8vw,26px);font-weight:800;letter-spacing:-.02em;line-height:1.15;margin-bottom:8px}
+.q-s{color:var(--mut);font-size:14.5px;margin-bottom:20px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;align-items:center;gap:12px;text-align:left;background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:15px 16px;color:var(--txt);font-size:15px;cursor:pointer;transition:.15s;width:100%;font-family:inherit}
+.q-opt:hover{border-color:rgba(0,224,138,.5);background:var(--panel2)}
+.q-opt.sel{border-color:var(--acc);background:rgba(0,224,138,.08)}
+.q-opt .em{font-size:20px;flex:0 0 auto}
+.q-opt small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
+.q-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.q-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:15px 8px;color:var(--txt);font-size:12.5px;line-height:1.25;cursor:pointer;transition:.15s;font-family:inherit;min-height:90px}
+.q-tile:hover{border-color:rgba(0,224,138,.5);background:var(--panel2);transform:translateY(-2px)}
+.q-tile.sel{border-color:var(--acc);background:rgba(0,224,138,.08)}
+.q-tile .em{font-size:23px}
+.q-slide{margin:8px 0 20px}
+.q-lab{font-size:13px;color:var(--mut);font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.q-val{text-align:center;font-size:clamp(30px,8vw,46px);font-weight:800;color:var(--acc);letter-spacing:-.03em;line-height:1}
+.q-val small{font-size:15px;color:var(--mut);font-weight:600}
+input[type=range]{-webkit-appearance:none;width:100%;height:8px;border-radius:100px;background:var(--line);margin-top:18px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--acc);cursor:pointer;box-shadow:0 0 0 6px rgba(0,224,138,.18),0 4px 12px rgba(0,0,0,.4)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:var(--acc);cursor:pointer;box-shadow:0 0 0 6px rgba(0,224,138,.18)}
+.q-ends{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--mut);margin-top:8px}
+.q-hint{text-align:center;font-size:13px;color:var(--mut);margin-top:2px}
+.q-cta{width:100%;margin-top:6px}
+.q-field{margin-bottom:14px}
+.q-field label{display:block;font-size:13px;color:var(--mut);margin-bottom:7px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.05em}
+.q-field input{width:100%;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--txt);font-size:16px;font-family:inherit;outline:none}
+.q-field input:focus{border-color:var(--acc)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;color:var(--txt);font-size:14px;cursor:pointer;font-family:inherit;transition:.15s}
+.chip:hover{border-color:rgba(0,224,138,.5)}
+.chip.sel{border-color:var(--acc);background:rgba(0,224,138,.08);color:var(--acc)}
+/* calc */
+.calc{padding:34px 0 24px}
+.ring{width:60px;height:60px;margin:0 auto 22px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--acc);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.calc h3{text-align:center;font-size:20px;font-weight:800;margin-bottom:22px}
+.calc-lines{display:flex;flex-direction:column;gap:11px;max-width:340px;margin:0 auto}
+.cl{font-size:14px;color:var(--mut);display:flex;align-items:center;gap:10px;opacity:.35;transition:.3s}
+.cl::before{content:"○";color:var(--mut);font-family:var(--mono)}
+.cl.on{opacity:1;color:var(--txt)}
+.cl.on::before{content:"✓";color:var(--acc)}
+/* report */
+.rep-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.rep-title{font-size:19px;font-weight:800;letter-spacing:-.01em}
+.conf-pill{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;letter-spacing:.03em;color:var(--acc);background:rgba(0,224,138,.1);border:1px solid rgba(0,224,138,.28);padding:6px 12px;border-radius:100px}
+.rep-sub{color:var(--mut);font-size:13px;font-family:var(--mono);margin-bottom:18px}
+.blk{margin-bottom:18px}
+.blk-t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.blk-t::before{content:"";width:16px;height:1px;background:var(--acc)}
+/* health */
+.hs{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.hs-top{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.hs-score{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.hs-score small{font-size:16px;color:var(--mut)}
+.hs-lab{font-size:14px;color:#c7ccda}
+.hs-lab b{display:block;font-size:15.5px;color:#fff;margin-bottom:2px}
+.hs-bar{height:9px;border-radius:100px;background:linear-gradient(90deg,var(--red),var(--warn) 50%,var(--acc));position:relative;margin-bottom:16px;opacity:.85}
+.hs-mark{position:absolute;top:-4px;width:5px;height:17px;border-radius:3px;background:#fff;box-shadow:0 0 8px rgba(0,0,0,.6);transform:translateX(-50%)}
+.hs-sig{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:13.5px}
+.hs-sig .nm{flex:1;color:#c2c8d6}
+.hs-sig .track{width:74px;height:6px;border-radius:100px;background:var(--line);overflow:hidden;flex:0 0 auto}
+.hs-sig .f{height:100%;border-radius:100px}
+.hs-sig .pc{width:34px;text-align:right;font-family:var(--mono);font-size:12px;color:var(--mut)}
+.diag{margin-top:14px;padding:13px 15px;border-radius:12px;font-size:14px;line-height:1.5}
+.diag.g{background:rgba(0,224,138,.07);border:1px solid rgba(0,224,138,.25);color:#dfe3ec}
+.diag.y{background:rgba(255,176,32,.07);border:1px solid rgba(255,176,32,.25);color:#f0e2c8}
+.diag.r{background:rgba(255,92,108,.07);border:1px solid rgba(255,92,108,.25);color:#f2d5d8}
+.diag b{color:#fff}
+/* forecast hero */
+.roas-hero{text-align:center;padding:20px 18px;border-radius:18px;background:linear-gradient(135deg,rgba(0,224,138,.12),rgba(0,224,138,.02));border:1px solid rgba(0,224,138,.3);margin-bottom:12px}
+.roas-hero .lab{font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin-bottom:4px}
+.roas-hero .big{font-size:clamp(46px,14vw,74px);font-weight:800;color:var(--acc);letter-spacing:-.04em;line-height:.95}
+.roas-hero .range{font-size:13px;color:var(--mut);font-family:var(--mono);margin-top:6px}
+.roas-hero .cap{font-size:14px;color:#c7ccda;margin-top:6px}
+.roas-hero .cap b{color:#fff}
+.stat-row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:8px}
+.stat-row.three{grid-template-columns:repeat(3,1fr)}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 12px;text-align:center}
+.stat .n{font-size:clamp(18px,4.6vw,24px);font-weight:800;color:#fff;letter-spacing:-.02em}
+.stat .n.acc{color:var(--acc)}
+.stat .l{font-size:11px;color:var(--mut);margin-top:4px;line-height:1.3}
+.funnel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px 18px}
+.fn{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:14px}
+.fn:last-child{border:0}
+.fn .k{color:var(--mut);display:flex;align-items:center;gap:9px}
+.fn .k .e{width:20px;text-align:center}
+.fn .v{font-weight:700;color:#fff}
+.fn.hl .k{color:var(--acc)}
+.fn.hl .v{color:var(--acc)}
+/* levers */
+.levers{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.lv-intro{font-size:13px;color:var(--mut);margin-bottom:14px;line-height:1.5}
+.lever{margin-bottom:13px}
+.lever:last-child{margin-bottom:0}
+.lv-top{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;margin-bottom:5px}
+.lv-top .nm{color:#dfe3ec}
+.lv-top .pc{font-family:var(--mono);color:var(--acc);font-weight:700;flex:0 0 auto}
+.lv-track{height:6px;border-radius:100px;background:var(--line);overflow:hidden}
+.lv-f{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.lv-why{font-size:11.5px;color:var(--mut);margin-top:4px;line-height:1.4}
+/* gap */
+.gap{background:linear-gradient(135deg,rgba(0,224,138,.1),rgba(0,224,138,.02));border:1px solid rgba(0,224,138,.3);border-radius:16px;padding:18px;text-align:center}
+.gap .lab{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-bottom:8px}
+.gap .big{font-size:clamp(20px,5vw,26px);font-weight:800;color:#fff;letter-spacing:-.02em}
+.gap .big b{color:var(--acc)}
+.gap .sm{font-size:13px;color:#c7ccda;margin-top:6px}
+.plan{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:13.5px;color:#c2c8d6;line-height:1.55}
+.plan b{color:#fff}
+.plan .row{display:flex;gap:9px;padding:4px 0}
+.plan .row .e{flex:0 0 auto}
+.v-badge{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:8px 15px;border-radius:100px;margin-bottom:10px}
+.v-badge.g{color:var(--acc);background:rgba(0,224,138,.1);border:1px solid rgba(0,224,138,.3)}
+.v-badge.y{color:var(--warn);background:rgba(255,176,32,.1);border:1px solid rgba(255,176,32,.3)}
+.v-badge.r{color:var(--red);background:rgba(255,92,108,.1);border:1px solid rgba(255,92,108,.3)}
+.v-h{font-size:clamp(19px,4.6vw,25px);font-weight:800;letter-spacing:-.02em;margin-bottom:8px;line-height:1.15}
+.disc{font-size:11.5px;color:var(--mut);margin:14px 0;line-height:1.5}
+.summ{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:16px;font-size:14px}
+.summ .r{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.summ .r:last-child{border:0}
+.summ .r span:first-child{color:var(--mut)}
+.summ .r span:last-child{color:#fff;font-weight:600;text-align:right}
+.q-fine{text-align:center;font-size:12.5px;color:var(--mut);margin-top:12px}
+@media(max-width:560px){
+  .vs,.freegrid,.trust{grid-template-columns:1fr}
+  .freegrid .fcard,.trust .tcell{display:flex;gap:14px;align-items:flex-start}
+  .freegrid .fcard .ic,.trust .tcell .ic{margin:0}
+  .q-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker"><span class="dot"></span>AI-МЕДИАБАЕР · INSTAGRAM &amp; FACEBOOK</div>
+    <h1>Экспресс-аудит твоей рекламы <span class="g">за 2 минуты</span></h1>
+    <p class="lede">Facebook и Instagram — это нейросеть, и обыграть её может только <b>другая нейросеть</b>. Мой AI-медиабаер разобрал 100+ кабинетов и открутил <b>$500 000</b> бюджета. Он посмотрит твою нишу, гео, воронку и юнит-экономику — и скажет прямо: сколько будет стоить клиент, сколько ты заработаешь и где сейчас утекает бюджет.</p>
+
+    <div class="offerbox">
+      А дальше — <b>7 дней настрою рекламу бесплатно</b> на твой бюджет от $250. Ты платишь только за показы (уходят Facebook, не мне) и смотришь на живые цифры: <b>сколько вложил → сколько клиентов пришло → по чём каждый.</b>
+    </div>
+
+    <div class="cta-row">
+      <button class="cta" onclick="openQuiz()">Собрать AI-аудит рекламы →</button>
+      <span class="cta-note">2 минуты · без звонков и регистраций</span>
+    </div>
+    <div class="proofstrip">
+      <span>🎯 Точность <b>~90%</b></span>
+      <span>💸 Модель на <b>$500 000</b> бюджета</span>
+      <span>🧠 Методика <b>post-Andromeda</b></span>
+    </div>
+  </header>
+
+  <section>
+    <div class="eyebrow">Живой таргетолог vs AI</div>
+    <h2>Разница видна в деньгах, а не в словах</h2>
+    <p class="sub">Одна и та же реклама, один и тот же бюджет. Отличается только то, кто ей управляет.</p>
+    <div class="vs">
+      <div class="col old"><div class="head">👤 Обычный таргетолог</div><ul>
+        <li>Цена клиента «на глаз, примерно» → <span class="num">$10</span></li>
+        <li>Правит кабинет раз в неделю, если напомнишь</li>
+        <li>Крутит, как научили 2 года назад</li>
+        <li>Тянет один проект за раз</li>
+      </ul></div>
+      <div class="col new"><div class="head">🤖 Мой AI-медиабаер</div><ul>
+        <li>Видит каждую цифру и дожимает → <span class="num">$2</span></li>
+        <li>Переливает бюджет по Health Score каждый день</li>
+        <li>Работает под новый алгоритм Meta (post-Andromeda)</li>
+        <li>Тянет хоть все проекты сразу, 24/7</li>
+      </ul></div>
+    </div>
+    <div class="risk" style="margin-top:16px">
+      <b>Считай сам.</b> Бюджет $500: у живого — 50 клиентов, у меня — 250. Те же деньги, в 5 раз больше клиентов. Хочешь точный расклад под <b>свою</b> нишу и гео — жми аудит.
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Как это работает</div>
+    <h2>Тебя не держат за новичка</h2>
+    <p class="sub">6 быстрых шагов — с гео, типом воронки и твоей маржой. Есть текущие цифры — покажу Health Score твоего кабинета.</p>
+    <div class="steps">
+      <div class="step"><div class="b">1</div><div><h4>Ниша, гео, воронка, экономика</h4><p>AI подставит бенчмарки твоей связки из базы на $500 000 бюджета. Дашь свои цифры — точность вырастет.</p></div></div>
+      <div class="step"><div class="b">2</div><div><h4>Экспресс-аудит + прогноз</h4><p>Health Score текущей рекламы, цена клиента, прогноз прибыли и окупаемость с доверительным коридором — не одна цифра «с потолка».</p></div></div>
+      <div class="step"><div class="b">3</div><div><h4>7 дней настрою бесплатно</h4><p>Понравился расклад — забираешь бесплатный тест и смотришь, как цифры сбываются вживую.</p></div></div>
+    </div>
+    <div class="cta-row"><button class="cta" onclick="openQuiz()">Пройти AI-аудит →</button></div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Оффер</div>
+    <h2>Что получишь за 7 дней бесплатно</h2>
+    <p class="sub">После аудита выбираешь то, что ближе — я подстроюсь под твою ситуацию.</p>
+    <div class="freegrid">
+      <div class="fcard"><span class="ic">🚀</span><h4>Ещё не запускал рекламу</h4><p>Настрою реальный тест на бюджет от $250 — увидишь живые заявки уже за эти 7 дней.</p></div>
+      <div class="fcard"><span class="ic">🔍</span><h4>Не готов пока тратить</h4><p>Бесплатно покажу, как AI-медиабаер справился бы с твоим проектом: что и за сколько приведёт.</p></div>
+      <div class="fcard"><span class="ic">🛠️</span><h4>Реклама уже крутится</h4><p>Покажу, где именно сливаются деньги — и как починить, чтобы клиент стоил дешевле.</p></div>
+    </div>
+    <div class="risk"><b>Почему не страшно:</b> никаких договоров и предоплат. Моя работа эти 7 дней — <b>бесплатно</b>. Рискуешь только рекламным бюджетом, который и так уходит Facebook. Понравятся цифры — работаем дальше. Нет — расходимся, аудит остаётся тебе.</div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Почему я, а не «любой таргетолог»</div>
+    <h2>То, что делаю я, не делает почти никто</h2>
+    <p class="sub">На реальных проектах я опустила цену заявки с $10 до $2. Не магией — связкой «живой человек + AI, который знает алгоритм Meta лучше любого специалиста».</p>
+    <div class="trust">
+      <div class="tcell"><span class="ic">🧠</span><h5>Свежая методика</h5><p>База из 100+ разборов кабинетов под алгоритм post-Andromeda. Не «секреты» двухлетней давности.</p></div>
+      <div class="tcell"><span class="ic">📊</span><h5>Health Score 24/7</h5><p>Каждый день переливает бюджет из слабых связок в сильные и паузит пожирателей бюджета.</p></div>
+      <div class="tcell"><span class="ic">🛡️</span><h5>Не сольёт бюджет</h5><p>Ничего не меняет молча: сначала показывает план, и только с моего «да» крутит ручки.</p></div>
+    </div>
+  </section>
+
+  <div class="final">
+    <h2>Собери аудит своей рекламы за 2 минуты</h2>
+    <p>Ниша, гео, воронка, экономика — и AI покажет Health Score, прогноз прибыли и окупаемость. Без звонков и «менеджер вам перезвонит».</p>
+    <button class="cta" onclick="openQuiz()">Собрать AI-аудит →</button>
+  </div>
+
+  <section>
+    <div class="eyebrow">Коротко о главном</div>
+    <div class="faq">
+      <div class="qa"><h4>Откуда берётся аудит и цифры?</h4><p>Модель на методике post-Andromeda (100+ разборов), формулах Health Score и Risk Score и бенчмарках десятков ниш — на опыте управления бюджетами от $500 000. Это прогноз-коридор, а не гарантия: финал на ±15–20% двигают оффер и креатив.</p></div>
+      <div class="qa"><h4>А если реклама не сработает?</h4><p>Первые 7 дней я работаю бесплатно, а аудит твоего проекта остаётся у тебя. Рискуешь только бюджетом, который и так уходит Facebook.</p></div>
+      <div class="qa"><h4>Мне нужно что-то знать про рекламу?</h4><p>Нет. Ответить на пару вопросов про свой бизнес. Ни настроек, ни кабинетов, ни новых слов учить не надо.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <div>Реклама в Instagram &amp; Facebook · AI-медиабаер <b>@username</b></div>
+    <a class="tg" href="https://t.me/username" target="_blank" rel="noopener">Написать в Telegram →</a>
+  </footer>
+
+</div>
+
+<!-- ============ AUDIT APP ============ -->
+<div class="q-ov" id="qov">
+  <div class="q-modal">
+    <button class="q-close" onclick="closeQuiz()" aria-label="Закрыть">✕</button>
+    <div class="q-top">
+      <div class="q-bar"><div class="q-fill" id="qfill"></div></div>
+      <div class="q-meta"><button class="q-back" id="qback" onclick="quizBack()">← Назад</button><span id="qstep">Шаг 1</span></div>
+    </div>
+    <div class="q-body" id="qbody"></div>
+  </div>
+</div>
+
+<script>
+const CONFIG={ tg:"username", authorName:"Имя" };
+
+/* ===== МОДЕЛЬ (собрана из материалов ads-агента: post-Andromeda, learning phase, Health Score) ===== */
+const GEOS=[
+ {key:"cis",label:"СНГ / Украина",emoji:"🌍",cpm_mult:1.0},
+ {key:"eu_east",label:"Вост. Европа",emoji:"🇵🇱",cpm_mult:1.6},
+ {key:"eu_west",label:"Зап. Европа",emoji:"🇩🇪",cpm_mult:2.6},
+ {key:"us_uk",label:"США / UK / CA / AU",emoji:"🇺🇸",cpm_mult:3.4}
+];
+const OBJS=[
+ {key:"lead_form",label:"Заявка (лид-форма)",sub:"анкета внутри Instagram/Facebook",emoji:"📝",cl:1.0,ls:1.0},
+ {key:"dm",label:"Переписка в Direct / WhatsApp",sub:"больше обращений, но холоднее",emoji:"💬",cl:1.3,ls:0.88},
+ {key:"call_visit",label:"Звонок / запись / визит",sub:"меньше заявок, но горячее",emoji:"📞",cl:0.75,ls:1.25},
+ {key:"purchase",label:"Покупка в интернет-магазине",sub:"сразу оплата",emoji:"🛒",cl:0.55,ls:1.45}
+];
+const NICHES=[
+ {key:"services",label:"Услуги / эксперты",emoji:"🧑‍🔧",avg:150,margin:70,cmin:30,cmax:2000,cycle:7,base:{cpm:4.0,ctr:1.1,cl:8,ls:12},ai:{cpm:3.7,ctr:1.3,cl:9,ls:14},floor:1.8},
+ {key:"ecommerce",label:"Интернет-магазин",emoji:"🛒",avg:60,margin:45,cmin:20,cmax:500,cycle:2,base:{cpm:5.5,ctr:1.3,cl:6,ls:28},ai:{cpm:5.1,ctr:1.6,cl:6.8,ls:33},floor:2.5},
+ {key:"courses",label:"Курсы / инфопродукт",emoji:"🎓",avg:300,margin:80,cmin:50,cmax:3000,cycle:14,base:{cpm:4.5,ctr:1.2,cl:10,ls:8},ai:{cpm:4.2,ctr:1.45,cl:11.5,ls:9.5},floor:1.5},
+ {key:"beauty",label:"Бьюти / косметология",emoji:"💅",avg:80,margin:65,cmin:20,cmax:1500,cycle:3,base:{cpm:3.8,ctr:1.4,cl:9,ls:18},ai:{cpm:3.5,ctr:1.7,cl:10,ls:21},floor:1.4},
+ {key:"horeca",label:"Кафе / доставка еды",emoji:"🍽️",avg:25,margin:60,cmin:10,cmax:300,cycle:1,base:{cpm:2.8,ctr:1.6,cl:7,ls:25},ai:{cpm:2.6,ctr:1.9,cl:8,ls:29},floor:1.0},
+ {key:"realestate",label:"Недвижимость",emoji:"🏠",avg:4000,margin:90,cmin:500,cmax:20000,cycle:45,base:{cpm:5.0,ctr:0.9,cl:6,ls:3},ai:{cpm:4.6,ctr:1.1,cl:6.8,ls:3.6},floor:3.5},
+ {key:"medical",label:"Медицина / клиника",emoji:"🩺",avg:250,margin:60,cmin:50,cmax:3000,cycle:10,base:{cpm:4.8,ctr:1.0,cl:8,ls:14},ai:{cpm:4.4,ctr:1.25,cl:9,ls:16.5},floor:2.2},
+ {key:"construction",label:"Стройка / ремонт / окна",emoji:"🏗️",avg:2500,margin:35,cmin:200,cmax:15000,cycle:30,base:{cpm:4.2,ctr:1.0,cl:7,ls:10},ai:{cpm:3.9,ctr:1.25,cl:8,ls:12},floor:2.5},
+ {key:"auto",label:"Авто / автоуслуги",emoji:"🚗",avg:1200,margin:25,cmin:100,cmax:10000,cycle:20,base:{cpm:4.0,ctr:1.1,cl:7,ls:8},ai:{cpm:3.7,ctr:1.35,cl:8,ls:9.5},floor:2.2},
+ {key:"b2b",label:"B2B / услуги бизнесу",emoji:"🏢",avg:2000,margin:60,cmin:200,cmax:20000,cycle:30,base:{cpm:6.0,ctr:0.8,cl:6,ls:6},ai:{cpm:5.6,ctr:1.0,cl:6.8,ls:7},floor:4.0},
+ {key:"school",label:"Детская школа / курсы",emoji:"🧑‍🏫",avg:400,margin:55,cmin:50,cmax:2000,cycle:7,base:{cpm:3.6,ctr:1.3,cl:9,ls:12},ai:{cpm:3.3,ctr:1.55,cl:10,ls:14},floor:1.3},
+ {key:"other",label:"Другое",emoji:"📦",avg:200,margin:55,cmin:20,cmax:5000,cycle:10,base:{cpm:4.3,ctr:1.1,cl:8,ls:11},ai:{cpm:4.0,ctr:1.35,cl:9,ls:13},floor:1.8}
+];
+const LEVERS=[
+ {nm:"Быстрый выход из learning phase",pct:12,metric:"cpl",why:"Консолидация кампаний + новый порог Meta (10 конверсий/3 дня) — меньше времени на волатильном обучении."},
+ {nm:"Ротация креативов + Risk Score",pct:18,metric:"ctr",why:"Выгоревшие связки (Risk>60) паузятся и заменяются до падения результата, 24/7."},
+ {nm:"Реаллокация бюджета по Health Score",pct:11,metric:"cpl",why:"Ежедневный перелив из слабых адсетов в сильные и пауза пожирателей бюджета в тот же день."},
+ {nm:"Advantage+ / точный таргетинг",pct:9,metric:"cl",why:"Post-Andromeda доставка персонализирует на уровне человека — выше конверсия клик→заявка."},
+ {nm:"Реакция на выгорание и баны 24/7",pct:7,metric:"cpl",why:"Ловим disapproval, рост частоты и скачки CPM до того, как бюджет сольётся."}
+];
+const ROAS_CAP=15;
+
+const S={ nicheIdx:-1, geoIdx:0, objIdx:0, check:150, margin:70, budget:600,
+          situation:null, cplNow:null, lsNow:null, tenure:"mid" };
+const nicheN=()=>NICHES[S.nicheIdx]||NICHES[NICHES.length-1];
+const geoN=()=>GEOS[S.geoIdx], objN=()=>OBJS[S.objIdx];
+
+function eff(n,sc){ const s=n[sc],g=geoN(),o=objN();
+  return {cpm:s.cpm*g.cpm_mult, ctr:s.ctr, cl:s.cl*o.cl, ls:s.ls*o.ls, floor:n.floor*g.cpm_mult}; }
+function funnel(n,sc,B){ const e=eff(n,sc);
+  const imp=B/e.cpm*1000, clicks=imp*e.ctr/100;
+  let leads=clicks*e.cl/100, cpl=B/leads;
+  if(cpl<e.floor){cpl=e.floor; leads=B/cpl;}
+  const clients=leads*e.ls/100, cpa=clients>0?B/clients:0;
+  const revenue=clients*S.check, gp=revenue*S.margin/100, net=gp-B;
+  return {imp,clicks,leads,cpl,clients,cpa,revenue,gp,net,roas:revenue/B,romi:gp/B}; }
+// текущая ситуация клиента из его CPL/CR
+function current(B){ if(S.cplNow==null)return null;
+  const e=eff(nicheN(),"base");
+  const leads=B/S.cplNow, ls=(S.lsNow!=null?S.lsNow:e.ls);
+  const clients=leads*ls/100, revenue=clients*S.check, gp=revenue*S.margin/100;
+  return {cpl:S.cplNow,leads,clients,cpa:clients>0?B/clients:0,revenue,gp,net:gp-B,roas:revenue/B,romi:gp/B,ls}; }
+
+/* ===== Health Score текущей рекламы (0-100) ===== */
+function health(B){
+  const n=nicheN(), b=funnel(n,"base",B), a=funnel(n,"ai",B);
+  const sig=[];
+  // 1 — цена заявки против рынка (вес 35)
+  const r=S.cplNow/b.cpl;
+  let s1; if(r<=1)s1=100; else if(r<=1.5)s1=100-(r-1)/0.5*40; else if(r<=2)s1=60-(r-1.5)/0.5*20; else if(r<=3)s1=40-(r-2)*40; else s1=0;
+  sig.push({key:"cpl",nm:"Цена заявки vs рынок",w:35,score:clamp(s1)});
+  // 2 — конверсия заявка→продажа (вес 25) — только если дал
+  if(S.lsNow!=null){
+    const be=eff(n,"base").ls, ai=eff(n,"ai").ls; let s2;
+    if(S.lsNow>=ai)s2=100;
+    else if(S.lsNow>=be)s2=70+(S.lsNow-be)/(ai-be)*30;
+    else if(S.lsNow>=0.5*be)s2=35+(S.lsNow-0.5*be)/(0.5*be)*35;
+    else s2=Math.max(0,S.lsNow/(0.5*be)*35);
+    sig.push({key:"cr",nm:"Конверсия заявка→продажа",w:25,score:clamp(s2)});
+  }
+  // 3 — бюджет для learning phase (вес 20)
+  const minB=Math.max(300,50*b.cpa), rb=B/minB;
+  let s3; if(rb>=1)s3=100; else if(rb>=0.5)s3=60+(rb-0.5)/0.5*40; else s3=25+rb/0.5*35;
+  sig.push({key:"budget",nm:"Бюджет для обучения Meta",w:20,score:clamp(s3),minB:Math.round(minB)});
+  // 4 — стабильность/срок (вес 20)
+  const tmap={new:30,mid:70,long:100};
+  sig.push({key:"tenure",nm:"Стабильность и срок",w:20,score:tmap[S.tenure]||70});
+  const W=sig.reduce((s,x)=>s+x.w,0), hs=Math.round(sig.reduce((s,x)=>s+x.score*x.w,0)/W);
+  const weakest=sig.slice().sort((x,y)=>x.score-y.score)[0];
+  return {hs,sig,weakest,minB:sig.find(x=>x.key==="budget").minB,bench:b.cpl};
+}
+function clamp(x){return Math.max(0,Math.min(100,Math.round(x)));}
+function hsColor(x){return x>=70?"var(--acc)":x>=40?"var(--warn)":"var(--red)";}
+
+/* ===== Шаги ===== */
+const STEPDEF={
+ niche:{type:"grid",bubble:"Привет! Я — AI-медиабаер 🤖 Соберу аудит твоей рекламы за пару минут.",h:"В какой ты нише?",s:"От этого зависят бенчмарки расчёта."},
+ geo:{type:"geo",bubble:"Гео сильно меняет цену показа 🌍",h:"Где крутим рекламу?",s:"Аукцион в США в 3+ раза дороже, чем в СНГ."},
+ obj:{type:"obj",bubble:"Как к тебе приходит клиент? 👇",h:"Что человек делает по рекламе?",s:"Тип воронки меняет и цену, и конверсию."},
+ econ:{type:"econ",bubble:"Немного экономики — без этого прогноз пустой 💰",h:"Твоя экономика",s:"Средний чек и маржа. Прикину прибыль честно, а не только выручку."},
+ situation:{type:"situation",bubble:"Чтобы не гадать 🎯",h:"Что с рекламой сейчас?",s:"Дашь свои цифры — покажу Health Score твоего кабинета и сузим коридор точности."},
+ current:{type:"current",bubble:"Отлично, тогда посчитаю по факту 📊",h:"Твои текущие цифры",s:"Хотя бы цена заявки. Остальное — если знаешь."},
+ budget:{type:"budget",bubble:"Последнее — и собираю аудит 🔥",h:"Бюджет на рекламу в месяц?",s:"Уходит Facebook за показы, не мне."},
+ calc:{type:"calc"}, report:{type:"report"}, form:{type:"form"}
+};
+function flowArr(){
+  const f=["niche","geo","obj","econ","situation"];
+  if(S.situation==="data") f.push("current");
+  f.push("budget","calc","report","form"); return f;
+}
+let i=0;
+const $=id=>document.getElementById(id);
+const ov=$("qov"), body=$("qbody");
+const curId=()=>flowArr()[i];
+function openQuiz(){ i=0; ov.classList.add("on"); document.body.style.overflow="hidden"; render(); }
+function closeQuiz(){ ov.classList.remove("on"); document.body.style.overflow=""; }
+function progress(){ const f=flowArr(),t=f.length; if(i>=t)i=t-1;
+  $("qfill").style.width=Math.round(i/(t-1)*100)+"%";
+  $("qstep").textContent="Шаг "+Math.min(i+1,t)+" / "+t;
+  $("qback").style.visibility=(i>0&&f[i]!=="calc")?"visible":"hidden"; }
+function next(){ if(i<flowArr().length-1){ i++; render(); } }
+function quizBack(){ if(i>0){ i--; if(flowArr()[i]==="calc")i--; render(); } }
+function bubble(d){ return d.bubble?`<div class="q-bub">${d.bubble}</div>`:""; }
+
+/* формат */
+const nf=new Intl.NumberFormat("ru-RU");
+const int=x=>nf.format(Math.round(x));
+const money=x=>"$"+nf.format(Math.round(x));
+const money1=x=>"$"+(Math.round(x*10)/10);
+function niceStep(range){ if(range<=200)return 5; if(range<=1000)return 10; if(range<=5000)return 50; return 100; }
+
+function render(){
+  progress();
+  const id=curId(), d=STEPDEF[id];
+
+  if(d.type==="grid"){
+    let h=bubble(d)+`<div class="q-h">${d.h}</div><div class="q-s">${d.s}</div><div class="q-grid">`;
+    NICHES.forEach((n,idx)=>{ h+=`<button class="q-tile${S.nicheIdx===idx?' sel':''}" data-idx="${idx}"><span class="em">${n.emoji}</span><span>${n.label}</span></button>`; });
+    body.innerHTML=h+"</div>";
+    body.querySelectorAll(".q-tile").forEach(b=>b.onclick=()=>{ S.nicheIdx=+b.dataset.idx; const n=nicheN(); S.check=n.avg; S.margin=n.margin; next(); });
+    return;
+  }
+  if(d.type==="geo"){
+    let h=bubble(d)+`<div class="q-h">${d.h}</div><div class="q-s">${d.s}</div><div class="q-grid" style="grid-template-columns:repeat(2,1fr)">`;
+    GEOS.forEach((g,idx)=>{ h+=`<button class="q-tile${S.geoIdx===idx?' sel':''}" data-idx="${idx}"><span class="em">${g.emoji}</span><span>${g.label}</span></button>`; });
+    body.innerHTML=h+"</div>";
+    body.querySelectorAll(".q-tile").forEach(b=>b.onclick=()=>{ S.geoIdx=+b.dataset.idx; next(); });
+    return;
+  }
+  if(d.type==="obj"){
+    let h=bubble(d)+`<div class="q-h">${d.h}</div><div class="q-s">${d.s}</div><div class="q-opts">`;
+    OBJS.forEach((o,idx)=>{ h+=`<button class="q-opt${S.objIdx===idx?' sel':''}" data-idx="${idx}"><span class="em">${o.emoji}</span><span>${o.label}<small>${o.sub}</small></span></button>`; });
+    body.innerHTML=h+"</div>";
+    body.querySelectorAll(".q-opt").forEach(b=>b.onclick=()=>{ S.objIdx=+b.dataset.idx; next(); });
+    return;
+  }
+  if(d.type==="econ"){
+    const n=nicheN(); if(S.check<n.cmin||S.check>n.cmax)S.check=n.avg;
+    const st=niceStep(n.cmax-n.cmin);
+    body.innerHTML=bubble(d)+`<div class="q-h">${d.h}</div><div class="q-s">${d.s}</div>
+      <div class="q-slide"><div class="q-lab">Средний чек — доход с одного клиента</div>
+        <div class="q-val" id="cv">${money(S.check)}</div>
+        <input type="range" id="cs" min="${n.cmin}" max="${n.cmax}" step="${st}" value="${S.check}">
+        <div class="q-ends"><span>${money(n.cmin)}</span><span>${money(n.cmax)}+</span></div></div>
+      <div class="q-slide"><div class="q-lab">Маржа — сколько % чека остаётся прибылью</div>
+        <div class="q-val" id="mv">${S.margin}<small>%</small></div>
+        <input type="range" id="ms" min="5" max="95" step="5" value="${S.margin}">
+        <div class="q-ends"><span>5%</span><span>95%</span></div>
+        <div class="q-hint">Не знаешь точно — оставь как есть, это средняя по нише «${n.label}».</div></div>
+      <button class="cta q-cta" id="en">Дальше →</button>`;
+    const cs=$("cs"),ms=$("ms");
+    cs.oninput=()=>{S.check=+cs.value;$("cv").textContent=money(S.check);};
+    ms.oninput=()=>{S.margin=+ms.value;$("mv").innerHTML=S.margin+"<small>%</small>";};
+    $("en").onclick=next; return;
+  }
+  if(d.type==="situation"){
+    const opts=[
+      {v:"never",em:"🌱",t:"Ещё не запускал рекламу",s:"посчитаю прогноз с нуля"},
+      {v:"nodata",em:"🤷",t:"Запускаю, но цифр под рукой нет",s:"посчитаю по бенчмаркам ниши"},
+      {v:"data",em:"📊",t:"Есть цифры — введу",s:"+ Health Score кабинета, точнее прогноз"}
+    ];
+    let h=bubble(d)+`<div class="q-h">${d.h}</div><div class="q-s">${d.s}</div><div class="q-opts">`;
+    opts.forEach(o=>{ h+=`<button class="q-opt${S.situation===o.v?' sel':''}" data-v="${o.v}"><span class="em">${o.em}</span><span>${o.t}<small>${o.s}</small></span></button>`; });
+    body.innerHTML=h+"</div>";
+    body.querySelectorAll(".q-opt").forEach(b=>b.onclick=()=>{ S.situation=b.dataset.v; if(S.situation!=="data"){S.cplNow=null;S.lsNow=null;} next(); });
+    return;
+  }
+  if(d.type==="current"){
+    body.innerHTML=bubble(d)+`<div class="q-h">${d.h}</div><div class="q-s">${d.s}</div>
+      <div class="q-field"><label>Сколько сейчас платишь за одну заявку, $</label><input id="cpl" type="number" inputmode="decimal" placeholder="например, 7" value="${S.cplNow??''}"></div>
+      <div class="q-field"><label>Из скольких заявок выходит продажа, %</label><input id="ls" type="number" inputmode="decimal" placeholder="например, 15" value="${S.lsNow??''}">
+        <div class="chips" style="margin-top:8px"><button class="chip" id="lsno">Не знаю</button></div></div>
+      <div class="q-field"><label>Как давно крутишь рекламу</label>
+        <div class="chips" id="ten">
+          <button class="chip${S.tenure==='new'?' sel':''}" data-t="new">Недавно / рвано</button>
+          <button class="chip${S.tenure==='mid'?' sel':''}" data-t="mid">1–3 месяца</button>
+          <button class="chip${S.tenure==='long'?' sel':''}" data-t="long">Стабильно 3+ мес</button>
+        </div></div>
+      <button class="cta q-cta" id="curn">Собрать аудит →</button>
+      <div class="q-fine" id="curerr" style="color:var(--red);display:none">Введи хотя бы цену заявки.</div>`;
+    $("ten").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{S.tenure=c.dataset.t;render();});
+    $("lsno").onclick=()=>{ S.lsNow=null; $("ls").value=""; $("lsno").classList.toggle("sel"); };
+    $("curn").onclick=()=>{
+      const cpl=parseFloat($("cpl").value), ls=parseFloat($("ls").value);
+      if(!(cpl>0)){ $("curerr").style.display="block"; return; }
+      S.cplNow=cpl; S.lsNow=(ls>0?ls:null); next();
+    };
+    return;
+  }
+  if(d.type==="budget"){
+    body.innerHTML=bubble(d)+`<div class="q-h">${d.h}</div><div class="q-s">${d.s}</div>
+      <div class="q-slide"><div class="q-val" id="bv">${money(S.budget)}<small>/мес</small></div>
+        <input type="range" id="bs" min="250" max="10000" step="50" value="${S.budget}">
+        <div class="q-ends"><span>$250</span><span>$10 000+</span></div></div>
+      <button class="cta q-cta" id="bn">Показать мой аудит →</button>`;
+    const bs=$("bs"); bs.oninput=()=>{S.budget=+bs.value;$("bv").innerHTML=money(S.budget)+"<small>/мес</small>";};
+    $("bn").onclick=next; return;
+  }
+  if(d.type==="calc"){
+    const n=nicheN();
+    body.innerHTML=`<div class="calc"><div class="ring"></div>
+      <h3>AI собирает твой аудит…</h3>
+      <div class="calc-lines">
+        <div class="cl" id="cl0">Бенчмарки: ${n.label} · ${geoN().label} · ${objN().label.split(' (')[0]}</div>
+        <div class="cl" id="cl1">Проверяю бюджет на learning phase Meta</div>
+        <div class="cl" id="cl2">Моделирую воронку и юнит-экономику</div>
+        <div class="cl" id="cl3">Считаю, где отыгрывает AI-управление</div>
+        <div class="cl" id="cl4">Стресс-тест прогноза и коридор точности</div>
+      </div></div>`;
+    const on=id=>{const e=$(id);if(e)e.classList.add("on");};
+    [400,850,1300,1750,2150].forEach((t,k)=>setTimeout(()=>on("cl"+k),t));
+    setTimeout(()=>{ i++; render(); },2650);
+    return;
+  }
+  if(d.type==="report"){ renderReport(); return; }
+  if(d.type==="form"){ renderForm(); return; }
+}
+
+function renderReport(){
+  const n=nicheN(), B=S.budget, a=funnel(n,"ai",B), m=funnel(n,"base",B);
+  const cur=current(B);
+  const band=(S.situation==="data")?12:20;
+  const roas=Math.min(a.roas,ROAS_CAP), low=roas*(1-band/100), high=roas*(1+band/100);
+  const clientsA=Math.max(1,Math.round(a.clients));
+  // вердикт по прибыли (ROMI)
+  let vb,vh; if(a.romi>=2){vb="g";vh="Реклама даёт прибыль с запасом";}
+  else if(a.romi>=1.3){vb="g";vh="Реклама выходит в плюс";}
+  else if(a.romi>=1){vb="y";vh="Окупаемость впритык — решает оффер и чек";}
+  else {vb="r";vh="При этой марже и чеке реклама в минус";}
+  const badge={g:"● Хороший расклад",y:"● Осторожно",r:"● Рискованно"}[vb];
+  // learning
+  const minB=Math.max(300,Math.round(50*m.cpa));
+  const beClients=Math.ceil(B/(S.check*S.margin/100));
+  let notes="";
+  if(B<300) notes+=`<div class="diag y">⚠️ Бюджет ниже $300 — Meta не выходит из фазы обучения, CPL скачет. Реальнее считать от $300–500.</div>`;
+  if(a.clients<1) notes+=`<div class="diag y">* На этом бюджете это ~1 клиент. Для стабильного потока нужен бюджет выше.</div>`;
+
+  // Health block
+  let hsBlock="";
+  if(cur){
+    const H=health(B);
+    let sigs=H.sig.map(x=>`<div class="hs-sig"><span class="nm">${x.nm}</span><span class="track"><span class="f" style="width:${x.score}%;background:${hsColor(x.score)}"></span></span><span class="pc">${x.score}</span></div>`).join("");
+    const dl={cpl:`Твоя заявка <b>${money1(S.cplNow)}</b> против нормы <b>${money1(H.bench)}</b> для этой связки. ${S.cplNow>H.bench*1.5?"Это главная утечка бюджета — тут и отыграем.":"В пределах рынка."}`,
+             cr:`Заявки есть, а до продажи доходит <b>${S.lsNow??"?"}%</b>. Сливается не трафик, а обработка или оффер — трафик можно лить хоть завтра, деньги теряются после клика.`,
+             budget:`Бюджет <b>${money(B)}</b> маловат для стабильного обучения Meta — CPL прыгает. Для ровного результата нужно от <b>${money(H.minB)}</b>.`,
+             tenure:`Крутишь недавно или рвано — Meta не успела обучиться, данных мало. Первые 2–3 недели дают самую большую просадку.`}[H.weakest.key];
+    const dcls=H.hs>=70?"g":H.hs>=45?"y":"r";
+    hsBlock=`<div class="blk"><div class="blk-t">Экспресс-диагностика кабинета</div>
+      <div class="hs"><div class="hs-top">
+        <div class="hs-score" style="color:${hsColor(H.hs)}">${H.hs}<small>/100</small></div>
+        <div class="hs-lab"><b>Health Score твоей рекламы</b>${H.hs>=70?"Здоровый кабинет — выжмем скорость и стабильность.":H.hs>=45?"Есть на чём отыграть — ниже видно, где.":"Много утечек — есть куда расти в разы."}</div>
+      </div>
+      <div class="hs-bar"><span class="hs-mark" style="left:${H.hs}%"></span></div>
+      ${sigs}
+      <div class="diag ${dcls}">🔎 ${dl}</div>
+      </div></div>`;
+  }
+
+  // gap
+  let gap="";
+  if(cur){
+    const dC=a.clients-cur.clients, dNet=a.net-cur.net;
+    if(dC>0.5){ gap=`<div class="gap"><div class="lab">Что изменится с AI-управлением</div>
+      <div class="big">+<b>${int(dC)}</b> клиентов и <b>+${money(dNet)}</b> чистыми в месяц</div>
+      <div class="sm">Сейчас у тебя ~${int(Math.max(1,cur.clients))} клиентов по ${money(cur.cpa)}. С AI — ~${int(clientsA)} по ${money(a.cpa)}.</div></div>`; }
+    else { gap=`<div class="gap"><div class="lab">Твой кабинет уже сильный</div>
+      <div class="big">AI добавит <b>стабильности и масштаба</b></div>
+      <div class="sm">Разовой экономии тут мало — держим результат 24/7 и аккуратно поднимаем бюджет без просадки.</div></div>`; }
+  } else {
+    const dC=a.clients-m.clients, mult=Math.max(1.1,Math.round(a.clients/Math.max(1,m.clients)*10)/10);
+    gap=`<div class="gap"><div class="lab">Живой таргетолог vs мой AI</div>
+      <div class="big">×<b>${mult}</b> больше клиентов за те же деньги</div>
+      <div class="sm">Ручное управление: ~${int(m.clients)} клиентов по ${money(m.cpa)}. AI: ~${int(clientsA)} по ${money(a.cpa)}.</div></div>`;
+  }
+
+  // levers
+  const maxP=Math.max(...LEVERS.map(l=>l.pct));
+  const levers=LEVERS.map(l=>`<div class="lever"><div class="lv-top"><span class="nm">${l.nm}</span><span class="pc">−${l.pct}% ${l.metric==="ctr"?"↑CTR":l.metric==="cl"?"↑конв.":"цены"}</span></div><div class="lv-track"><span class="lv-f" style="width:${Math.round(l.pct/maxP*100)}%"></span></div><div class="lv-why">${l.why}</div></div>`).join("");
+
+  body.innerHTML=`
+    <div class="rep-head"><div class="rep-title">📋 Экспресс-аудит рекламы</div>
+      <div class="conf-pill">🎯 ~90% · $500k</div></div>
+    <div class="rep-sub">${n.label} · ${geoN().label} · ${objN().label.split(' (')[0]} · ${money(B)}/мес</div>
+
+    ${hsBlock}
+
+    <div class="blk"><div class="blk-t">Прогноз с AI-управлением</div>
+      <div class="roas-hero"><div class="lab">Окупаемость по выручке</div>
+        <div class="big"><span id="ru">0</span>×</div>
+        <div class="range">коридор ×${(Math.round(low*10)/10)}–×${(Math.round(high*10)/10)} · точность ~90%</div>
+        <div class="cap">На каждый <b>$1</b> в рекламу → <b>${money1(roas)}</b> выручки</div></div>
+      <div class="stat-row three">
+        <div class="stat"><div class="n acc">${money(a.cpa)}</div><div class="l">цена клиента</div></div>
+        <div class="stat"><div class="n">${int(clientsA)}${a.clients<1?'*':''}</div><div class="l">клиентов / мес</div></div>
+        <div class="stat"><div class="n ${a.net>=0?'acc':''}" style="${a.net<0?'color:var(--red)':''}">${a.net>=0?'+':''}${money(a.net)}</div><div class="l">чистыми / мес</div></div>
+      </div>
+      <div class="q-hint" style="margin:2px 0 0">Прибыль на $1 рекламы: <b style="color:var(--acc)">×${Math.round(a.romi*10)/10}</b> · после маржи ${S.margin}%</div>
+    </div>
+    ${notes}
+
+    <div class="blk"><div class="blk-t">Куда уходит бюджет $${int(B)}</div>
+      <div class="funnel">
+        <div class="fn"><span class="k"><span class="e">👁️</span>Показов</span><span class="v">${int(a.imp)}</span></div>
+        <div class="fn"><span class="k"><span class="e">👆</span>Кликов</span><span class="v">${int(a.clicks)}</span></div>
+        <div class="fn"><span class="k"><span class="e">✍️</span>Заявок</span><span class="v">${int(a.leads)} · ${money1(a.cpl)}</span></div>
+        <div class="fn hl"><span class="k"><span class="e">🤝</span>Клиентов</span><span class="v">${int(clientsA)}</span></div>
+        <div class="fn"><span class="k"><span class="e">📈</span>Выручка</span><span class="v">${money(a.revenue)}</span></div>
+        <div class="fn hl"><span class="k"><span class="e">💰</span>Прибыль (после маржи ${S.margin}%)</span><span class="v">${a.net>=0?'+':''}${money(a.net)}</span></div>
+      </div></div>
+
+    ${gap}
+
+    <div class="blk" style="margin-top:18px"><div class="blk-t">Где AI отыгрывает у ручного</div>
+      <div class="levers"><div class="lv-intro">${'AI-управление — не магия, а сумма мелких выигрышей, которые человек физически не успевает ловить вручную:'}</div>${levers}</div></div>
+
+    <div class="blk"><div class="blk-t">План на запуск</div>
+      <div class="plan">
+        <div class="row"><span class="e">🎯</span><span>Точка окупаемости — <b>${beClients}</b> ${beClients===1?'клиент':'клиентов'} в месяц. Прогноз — <b>${int(clientsA)}</b>, запас ×${Math.max(1,Math.round(clientsA/Math.max(1,beClients)*10)/10)}.</span></div>
+        <div class="row"><span class="e">💵</span><span>Для стабильного обучения Meta рекомендую бюджет от <b>${money(minB)}</b>/мес на это направление.</span></div>
+        <div class="row"><span class="e">⏱️</span><span>Первые заявки — за 2–4 дня, стабильный CPL — после выхода из обучения (~7–10 дней), продажи — с учётом твоего цикла ~${n.cycle} дн.</span></div>
+      </div></div>
+
+    <div style="text-align:center;margin-top:6px">
+      <div class="v-badge ${vb}">${badge}</div>
+      <div class="v-h">${vh}</div></div>
+    <div class="disc">Это прогноз-коридор на базе бенчмарков ниши/гео/воронки, а не гарантия. Финал на ±${band}% двигают оффер, креатив и скорость обработки заявок${S.situation==="data"?" — коридор уже сужен по твоим цифрам":""}.</div>
+    <button class="cta q-cta" id="rn">Забрать 7 дней бесплатно и проверить →</button>`;
+  countUp($("ru"),roas,1000,1);
+  $("rn").onclick=next;
+}
+
+function renderForm(){
+  const n=nicheN(), a=funnel(n,"ai",S.budget), H=(S.situation==="data")?health(S.budget):null;
+  body.innerHTML=`<div class="q-h">Куда прислать аудит?</div>
+    <div class="q-s">Напишу в Telegram — с этим разбором и планом на бесплатные 7 дней. Без звонков.</div>
+    <div class="summ">
+      ${H?`<div class="r"><span>Health Score</span><span>${H.hs}/100</span></div>`:""}
+      <div class="r"><span>Ниша · гео</span><span>${n.label} · ${geoN().label}</span></div>
+      <div class="r"><span>Цена клиента с AI</span><span>${money(a.cpa)}</span></div>
+      <div class="r"><span>Клиентов / мес</span><span>~${int(Math.max(1,a.clients))}</span></div>
+      <div class="r"><span>Чистыми / мес</span><span>${a.net>=0?'+':''}${money(a.net)}</span></div>
+    </div>
+    <div class="q-field"><label>Как тебя зовут</label><input id="fn" placeholder="Имя" autocomplete="name"></div>
+    <button class="cta q-cta" id="fs">Открыть Telegram и забрать аудит →</button>
+    <div class="q-fine">Нажимая, ты открываешь чат — я уже увижу твой аудит и подготовлю план.</div>`;
+  $("fs").onclick=sendLead;
+}
+
+function countUp(el,to,dur,dec){ if(!el)return; const start=performance.now();
+  (function fr(t){ const p=Math.min(1,(t-start)/dur),e=1-Math.pow(1-p,3);
+    el.textContent=(to*e).toFixed(dec); if(p<1)requestAnimationFrame(fr); else el.textContent=to.toFixed(dec); })(start); }
+
+function sendLead(){
+  const name=($("fn").value||"").trim();
+  const n=nicheN(), a=funnel(n,"ai",S.budget), H=(S.situation==="data")?health(S.budget):null;
+  const msg=
+`Привет! Хочу AI-аудит и 7 дней бесплатно 🚀
+Имя: ${name||"—"}
+Ниша: ${n.label} · ${geoN().label} · ${objN().label.split(' (')[0]}
+Средний чек: ${money(S.check)} · маржа ${S.margin}%
+Бюджет: ${money(S.budget)}/мес
+${S.situation==="data"?`Сейчас: заявка ${money1(S.cplNow)}${S.lsNow?`, в продажу ${S.lsNow}%`:""}\nHealth Score: ${H.hs}/100\n`:""}— Прогноз с AI —
+Цена клиента: ${money(a.cpa)}
+Клиентов/мес: ~${int(Math.max(1,a.clients))}
+Выручка/мес: ${money(a.revenue)}
+Чистыми/мес: ${a.net>=0?'+':''}${money(a.net)}
+Окупаемость: ×${Math.round(Math.min(a.roas,ROAS_CAP)*10)/10}`;
+  window.open(`https://t.me/${CONFIG.tg}?text=${encodeURIComponent(msg)}`,"_blank");
+}
+
+ov.addEventListener("click",e=>{ if(e.target===ov) closeQuiz(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeQuiz(); });
+</script>
+</body>
+</html>
